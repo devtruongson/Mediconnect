@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
 import { useDoctor } from "./DoctorContext";
+import { useAuth } from "./AuthContext";
 
 import {
   FaUser, FaEnvelope, FaGraduationCap, FaBriefcase, FaPhone,
@@ -9,13 +10,29 @@ import {
 } from "react-icons/fa";
 
 const DoctorProfile = () => {
-  const { doctor, fetchDoctor } = useDoctor();
+  const { doctor, updateDoctor } = useDoctor();
+  const { user, updateUser } = useAuth();
   const [localDoctor, setLocalDoctor] = useState({});
   const [isEditing, setIsEditing] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [errors, setErrors] = useState({});
   const [successMsg, setSuccessMsg] = useState("");
+  const [cities, setCities] = useState([]);
+  const [loading, setLoading] = useState(false);
+  // Fetch cities on component mount
+  useEffect(() => {
+    const fetchCities = async () => {
+      try {
+        const response = await axios.get('http://localhost:8000/api/cities');
+        setCities(response.data);
+      } catch (error) {
+        console.error('Failed to fetch cities:', error);
+      }
+    };
+    fetchCities();
+  }, []);
+
   useEffect(() => {
     if (doctor) {
       setLocalDoctor({
@@ -68,10 +85,9 @@ const DoctorProfile = () => {
   };
 
   const handleSave = async () => {
-    console.log("🧪 handleSave được gọi");
-
     if (!validateDoctorForm()) return;
 
+    setLoading(true);
     const formData = new FormData();
     Object.entries(localDoctor).forEach(([key, value]) => {
       if (key === "city_id") {
@@ -89,19 +105,26 @@ const DoctorProfile = () => {
     }
 
     try {
-      await axios.post("http://localhost:8000/api/doctor/update", formData, {
+      const response = await axios.post("http://localhost:8000/api/doctor/update", formData, {
         headers: { "Content-Type": "multipart/form-data" }
-   
       });
-      await fetchDoctor();
+
+      updateDoctor(response.data);
+      updateUser(response.data);
+
       setPreview(null);
+      setSelectedFile(null);
       setIsEditing(false);
       setErrors({});
       setSuccessMsg("Profile updated successfully.");
-      setTimeout(() => setSuccessMsg(""), 3000);
+      setTimeout(() => setSuccessMsg(""), window.location.reload(), 3000);
+
     } catch (err) {
       console.error("Update failed", err.response?.data || err);
-      alert("Update failed. See console for details.");
+      setErrors(err.response?.data?.errors || {});
+      setSuccessMsg("");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -109,12 +132,23 @@ const DoctorProfile = () => {
     <div className="doctor-profile-container">
       <div className="left-panel">
         <img
-          src={preview || doctor?.image || "/default-avatar.jpg"}
+          src={preview || (doctor?.image ? `http://localhost:8000${doctor.image}` : "/default-avatar.jpg")}
           alt="Avatar"
           className="profile-avatar"
         />
         {isEditing && (
-          <input type="file" accept="image/*" onChange={handleFileChange} />
+          <div className="avatar-upload">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              id="avatar-upload"
+              style={{ display: 'none' }}
+            />
+            <label htmlFor="avatar-upload" className="avatar-upload-btn">
+              📷 Change Avatar
+            </label>
+          </div>
         )}
         <h2>{localDoctor.name}</h2>
         <p>{localDoctor.specialization}</p>
@@ -197,14 +231,14 @@ const DoctorProfile = () => {
           {isEditing ? (
             <select name="city_id" value={localDoctor.city_id || ""} onChange={handleChange}>
               <option value="">Select City</option>
-              <option value="1">Hồ Chí Minh</option>
-              <option value="2">Hà Nội</option>
-              <option value="3">Đà Nẵng</option>
-              <option value="4">Cần Thơ</option>
-              <option value="5">Hải Phòng</option>
+              {cities.map(city => (
+                <option key={city.city_id} value={city.city_id}>
+                  {city.city_name}
+                </option>
+              ))}
             </select>
           ) : (
-            <span>{localDoctor.city?.name || "N/A"}</span>
+            <span>{localDoctor.city?.city_name || "N/A"}</span>
           )}
         </div>
 
@@ -236,14 +270,47 @@ const DoctorProfile = () => {
             <span>{localDoctor.dob}</span>
           )}
         </div>
-
+        <div className="info-row">
+          <label><FaIdCard /> Description:</label>
+          {isEditing ? (
+            <textarea
+              name="description"
+              value={localDoctor.description || ""}
+              onChange={handleChange}
+              rows="3"
+            />
+          ) : (
+            <span>{localDoctor.description}</span>
+          )}
+        </div>
         <button
           type="button"
           className="edit-btn"
           onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
+          disabled={loading}
         >
-          {isEditing ? "Save" : "Edit"}
+          {loading ? "Saving..." : (isEditing ? "Save" : "Edit")}
         </button>
+
+        {isEditing && (
+          <button
+            type="button"
+            className="cancel-btn"
+            onClick={() => {
+              setIsEditing(false);
+              setPreview(null);
+              setSelectedFile(null);
+              setErrors({});
+              setLocalDoctor({
+                ...doctor,
+                city_id: doctor.city_id || doctor.city?.city_id || "",
+              });
+            }}
+            disabled={loading}
+          >
+            Cancel
+          </button>
+        )}
       </div>
     </div>
   );

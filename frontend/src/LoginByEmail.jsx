@@ -2,11 +2,13 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
+import { useAuth } from "./AuthContext";
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
 function LoginByEmail() {
     const navigate = useNavigate();
+    const { login } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -31,14 +33,20 @@ function LoginByEmail() {
             const data = await res.json();
             console.log("Login success:", data);
             if (data.status === "success") {
-                localStorage.setItem("MediUser", JSON.stringify(data.user)); //luu user
-                // navigate to Patient page 
+                // Use AuthContext login method
+                login(data.user);
+                
+                // Navigate based on role
                 if(data.user.role === 3){
-                    navigate("/patientPage");
-                }    
-                // navigate to Doctor page 
-
-                // navigate to Adimin page 
+                    // Patient role
+                    navigate("/patientLayout");
+                } else if(data.user.role === 2) {
+                    // Doctor role
+                    navigate("/dashboard");
+                } else if(data.user.role === 1) {
+                    // Admin role
+                    navigate("/dashboard");
+                }
             }
 
             
