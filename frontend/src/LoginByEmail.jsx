@@ -38,8 +38,13 @@ function LoginByEmail() {
                     navigate("/patientLayout");
                 }    
                 // navigate to Doctor page 
-
-                // navigate to Adimin page 
+                else if(data.user.role === 2) {
+                    navigate("/dashboard");
+                }
+                // navigate to Admin page 
+                else if(data.user.role === 1) {
+                    navigate("/dashboard");
+                }
             }
 
             

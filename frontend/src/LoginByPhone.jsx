@@ -34,11 +34,16 @@ function LoginByPhone() {
                 localStorage.setItem("MediUser", JSON.stringify(data.user)); //luu user
                 // navigate to Patient page 
                 if (data.user.role === 3) {
-                    navigate("/patientPage");
+                    navigate("/patientLayout");
                 }
                 // navigate to Doctor page 
-
-                // navigate to Adimin page 
+                else if(data.user.role === 2) {
+                    navigate("/dashboard");
+                }
+                // navigate to Admin page 
+                else if(data.user.role === 1) {
+                    navigate("/dashboard");
+                }
             }
 
 

@@ -9,43 +9,47 @@ import Register from './Register';
 import PatientProfile from './PatientProfile';
 import PatientLayout from './PatientLayout';
 import LoginByPhone from './LoginByPhone';
-import PatientBooking from './PatientBooking';
-import PatientAppointmentManage from './PatientAppointmentManage';
-import ForgotPass from './ForgotPass';
-import PatientEdit from './PatientEdit';
-import PatientWelcomePage from './PatientWelcomePage';
+import ForgotPass from './FogotPass';
+import DoctorProfile from './DoctorProfile';
+import AvailabilityPage from './AvailabilityPage';
+import DoctorLayout from './DoctorLayout';
+import { DoctorProvider } from './DoctorContext';
 
 function App() {
   return (
-    <div>
-      <header>
+    <DoctorProvider>
+      <div>
+        <header>
+          
+        </header>
 
-      </header>
+        <main>
+          <Routes>
+            <Route>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/login_phone" element={<LoginByPhone />} />
+              <Route path="/login" element={<LoginByEmail />} />
+              <Route path="/forgotPass" element={<ForgotPass />} />
+              <Route path="/register" element={<Register />} />
+            </Route>
+            
+            <Route element={<PatientLayout/>}>
+              <Route path="/patientPage" element={<PatientHeader />} />
+              <Route path="/patientProfile" element={<PatientProfile />} />
+              <Route path="/findUDoctor" element={<DocQuickViews />} />
+              <Route path="/doctorDetail/:id" element={<DoctorDetails />} />
+            </Route>
 
-      <main>
-        <Routes>
-          <Route>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/login_phone" element={<LoginByPhone />} />
-            <Route path="/login" element={<LoginByEmail />} />
-            <Route path="/forgotPass" element={<ForgotPass />} />
-          </Route>
-
-          <Route path="/patientLayout" element={<PatientLayout />} />
-
-          <Route element={<PatientLayout />}>
-            <Route path="/patientProfile" element={<PatientProfile />} />
-            <Route path="/patientEdit/:id" element={<PatientEdit />} />
-            <Route path="/findUDoctor" element={<DocQuickViews />} />
-            <Route path="/doctorDetail/:id" element={<DoctorDetails />} />
-            <Route path="/patientBooking/:id" element={<PatientBooking />} />
-            <Route path="/appointmentMg" element={<PatientAppointmentManage />} />
-          </Route>
-        </Routes>
-      </main>
-    </div>
+            {/* Doctor routes */}
+            <Route element={<DoctorLayout />}>
+              <Route path="/doctorprofile" element={<DoctorProfile />} />
+              <Route path="/AvailabilityPage" element={<AvailabilityPage />} />
+            </Route>
+          </Routes>
+        </main>
+      </div>
+    </DoctorProvider>
   );
 }
 
